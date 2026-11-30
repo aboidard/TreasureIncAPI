@@ -1,13 +1,13 @@
 const Redis = require('ioredis');
-import { generateRandomString } from '../services/utils';
+import { buildEnvelope, send, transportConfig } from './engineTransport';
 import logger from './logger';
 import * as dotenv from 'dotenv';
 
 // loading conf
 dotenv.config({ quiet: true });
 
-const topic = "message-log"
-const topicResponse = "message-log-res"
+// pubsub (default) or streams: ENGINE_TRANSPORT, see engineTransport.ts
+const transport = transportConfig()
 
 // pending requests, by replyId; an entry is removed on reply or timeout
 const callbacks: Record<string, (payload: any) => void> = {};
@@ -21,9 +21,9 @@ const redisConf = {
 const consumer = new Redis(redisConf);
 const producer = new Redis(redisConf);
 
-const subscribe = function (topicResponse){
-    console.log("Subscribing to channel :", topicResponse);
-    consumer.subscribe(topicResponse, (err, count) => {
+const subscribe = function (...channels: string[]) {
+    console.log("Subscribing to channels :", channels.join(", "));
+    consumer.subscribe(...channels, (err, count) => {
         if (err) {
             console.error("Failed to subscribe: %s", err.message);
         } else {
@@ -65,7 +65,8 @@ export const consume = async () => {
 
     consumer.on("connect", function () {
         console.log("Redis connected");
-        subscribe(topicResponse);
+        // the reply channel of this instance (requests with replyTo), and the shared one (older engines)
+        subscribe(transport.instanceReplyChannel, transport.replyChannel);
     });
 
     consumer.on("reconnecting", function () {
@@ -88,7 +89,8 @@ export const getValue = (key: string): Promise<string | null> => producer.get(ke
  */
 export const request = (type: string, params: object = {}, timeoutMs = 5000): Promise<any> =>
     new Promise((resolve, reject) => {
-        const replyId = generateRandomString(10)
+        const envelope = buildEnvelope(transport, type, params, timeoutMs)
+        const replyId = envelope.replyId
         const done = () => {
             clearTimeout(timer)
             delete callbacks[replyId]
@@ -102,8 +104,8 @@ export const request = (type: string, params: object = {}, timeoutMs = 5000): Pr
             done()
             resolve(payload)
         }
-        producer.publish(topic, JSON.stringify({ replyId: replyId, payload: { type: type, params: params } }))
-            .then(() => logger.info(`message sent ${replyId} | ${type}`))
+        send(producer, transport, envelope)
+            .then(() => logger.info(`message sent ${replyId} | ${type} | ${transport.kind}`))
             .catch((err) => {
                 done()
                 logger.error(`could not write message ${err}`)
