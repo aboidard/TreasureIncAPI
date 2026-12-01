@@ -1,6 +1,7 @@
 const Redis = require('ioredis');
 import { generateRandomString } from '../services/utils';
 import logger from './logger';
+import { describeReply, maskedContent } from './logRedaction';
 import * as dotenv from 'dotenv';
 
 // loading conf
@@ -10,7 +11,7 @@ const topic = "message-log"
 const topicResponse = "message-log-res"
 
 // pending requests, by replyId; an entry is removed on reply or timeout
-const callbacks: Record<string, (payload: any) => void> = {};
+const callbacks: Record<string, { type: string, callback: (payload: any) => void }> = {};
 const redisConf = {
     port: process.env.REDIS_PORT,
     host: process.env.REDIS_HOST,
@@ -36,22 +37,28 @@ const subscribe = function (topicResponse){
 
 export const consume = async () => {
     consumer.on('message', async (channel, message) => {
+        // never log the message itself: the reply to createUser holds the private key of the new player
+        const summary = describeReply(message)
+        let result
         try {
-            logger.info(`message recieved ${message}`)
-            const result = JSON.parse(message)
-            const callback = callbacks[result.replyId]
-            try {
-                if (!callback) {
-                    logger.error(`consume : no callback for message ${result.replyId}`)
-                    return
-                }
-                callback(result.payload)
-            } catch (err) {
-                logger.error(`consume : could not read message ${err}`)
-                callback({ status: 500, message: `could not read message : ${err}` })
-            }
+            result = JSON.parse(message)
+        } catch {
+            // the parse error is not logged either: it may quote a piece of the message
+            logger.error(`consume : could not parse the reply, ${summary}`)
+            return
+        }
+        const pending = callbacks[result?.replyId]
+        if (!pending) {
+            logger.error(`consume : no callback for the reply, ${summary}`)
+            return
+        }
+        logger.info(`message received type=${pending.type} ${summary}`)
+        logger.debug(`message received content=${maskedContent(message)}`)
+        try {
+            pending.callback(result.payload)
         } catch (err) {
-            console.error(`could not read message ${err}`)
+            logger.error(`consume : could not handle the reply type=${pending.type} ${summary}: ${err}`)
+            pending.callback({ status: 500, message: `could not read message : ${err}` })
         }
     });
 
@@ -98,9 +105,12 @@ export const request = (type: string, params: object = {}, timeoutMs = 5000): Pr
             logger.error(`no reply for ${replyId} | ${type}`)
             reject(new EngineTimeoutError(type, timeoutMs))
         }, timeoutMs)
-        callbacks[replyId] = (payload) => {
-            done()
-            resolve(payload)
+        callbacks[replyId] = {
+            type: type,
+            callback: (payload) => {
+                done()
+                resolve(payload)
+            }
         }
         producer.publish(topic, JSON.stringify({ replyId: replyId, payload: { type: type, params: params } }))
             .then(() => logger.info(`message sent ${replyId} | ${type}`))
