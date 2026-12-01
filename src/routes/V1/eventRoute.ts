@@ -6,8 +6,9 @@ import eventService from '../../services/eventService'
 const router = Router();
 
 // the events open now (expeditions limited in time or special, changed from Maestro):
-// {events: [{code, name, description, image, level, floors, rewards: {gems, money, items}, maxPerDay, runsToday,
-// remainingToday, end}]}; level is the difficulty, 1 (easy) to 3 (hard); remainingToday is null without a daily limit
+// {events: [{code, name, description, image, level, biome, floors, rewards: {gems, money, items}, maxPerDay, runsToday,
+// remainingToday, end}]}; level is the difficulty, 1 (easy) to 3 (hard); biome is where the expedition happens (mine,
+// garden or lac), whatever the level; remainingToday is null without a daily limit
 router.get('/user/:publicKey/events/', (req, res) => {
     logger.info("request get events")
     respond(res, eventService.getEvents(req.params.publicKey, req.get('X-PRIVATE-KEY')))
