@@ -27,4 +27,19 @@ router.post('/user/:publicKey/sellitems/', (req, res) => {
     respond(res, itemService.sellItems(req.params.publicKey, req.get('X-PRIVATE-KEY'), req.body))
 })
 
+// the gold the forge asks to make an ordinary item an equipment, by rarity of the item:
+// {common, uncommon, rare, epic, legendary}
+router.get('/forge/costs/', (req, res) => {
+    logger.info("request get forge costs")
+    respond(res, itemService.getForgeCosts(), (payload) => payload.costs)
+})
+
+// forges an ordinary item of the inventory (no stats): it becomes an equipment of a random kind, with random stats
+// of its rarity, and keeps its id. Answers {item, money, cost}: the forged item, the new balance and the price paid;
+// 402 when the user has not enough gold, 404 when the item is not his, 409 when it is already equipable
+router.post('/user/:publicKey/items/:itemId/forge/', (req, res) => {
+    logger.info("request forge item")
+    respond(res, itemService.forgeItem(req.params.publicKey, req.get('X-PRIVATE-KEY'), parseInt(req.params.itemId)))
+})
+
 export default router

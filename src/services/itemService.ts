@@ -38,6 +38,14 @@ const itemService = {
     sellItems: async function (user: string, privateKey: string | undefined, items): Promise<EngineReply> {
         logger.info(`item | sell for ${user} : ${JSON.stringify(items)}`)
         return request("sellItems", { user: user, private_key: privateKey, items: items })
+    },
+    getForgeCosts: async function (): Promise<EngineReply> {
+        logger.info(`item | forge costs`)
+        return request("getForgeCosts", {})
+    },
+    forgeItem: async function (user: string, privateKey: string | undefined, itemId: number): Promise<EngineReply> {
+        logger.info(`item | forge for ${user} : ${itemId}`)
+        return request("forgeItem", { user: user, private_key: privateKey, item: itemId })
     }
 }
 
