@@ -7,7 +7,8 @@ const router = Router();
 
 // The routes below answer the characters of the user:
 // [{num, name, rank, stats, skills, combat, level, xp, xpNext, copies, expeditionId, equipment: {"<slot>": item}}].
-// expeditionId is null unless the character is on an expedition; the slot numbers are those of the engine README.
+// expeditionId is null unless the character is on an expedition; expeditionReadyAt is when that expedition comes back
+// by itself (ISO-8601), null for one sent before the durations; the slot numbers are those of the engine README.
 const characters = (payload) => payload.characters
 
 router.get('/user/:publicKey/characters/', (req, res) => {
