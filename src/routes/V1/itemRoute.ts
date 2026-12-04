@@ -36,17 +36,17 @@ router.get('/forge/costs/', (req, res) => {
     respond(res, itemService.getForgeCosts(), (payload) => payload.costs)
 })
 
-// what the forge asks and accepts: {costs, sprites}, the costs as above and the sprites (graphics) of the items it
-// can forge, those that look like some kind of equipment
+// what the forge asks and accepts: {costs, sprites}, the costs as above and the sprites (graphics) of items it can forge
 router.get('/forge/', (req, res) => {
     logger.info("request get forge")
     respond(res, itemService.getForgeCosts())
 })
 
-// forges an ordinary item of the inventory (no stats): it becomes an equipment of the kind its sprite shows, keeps
-// its sprite and its id, and gets random stats of its rarity. Answers {item, money, cost}: the forged item, the new
-// balance and the price paid; 402 when the user has not enough gold, 404 when the item is not his, 409 when it is
-// already equipable, 422 when its sprite looks like no equipment
+// forges an ordinary item of the inventory (no stats): it becomes the equipment its sprite shows (a ring, a helmet,
+// a sword, an axe...), with random stats of its rarity, and keeps its id and its sprite. Answers {item, money, cost}:
+// the forged item, the new balance and the price paid; 402 when the user has not enough gold, 404 when the item is
+// not his, 409 when it is already equipable, 422 "Item cannot be forged" when its sprite shows no equipment (a potion,
+// a book, an herb...): the engine's status and message are relayed as they are
 router.post('/user/:publicKey/items/:itemId/forge/', (req, res) => {
     logger.info("request forge item")
     respond(res, itemService.forgeItem(req.params.publicKey, req.get('X-PRIVATE-KEY'), parseInt(req.params.itemId)))
