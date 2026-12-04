@@ -15,7 +15,8 @@ router.get('/user/:publicKey/items/', (req, res) => {
 
 // body {expeditionId}: opens the chest of the expedition, answers 201 with {items, xp, floors, floorsCompleted,
 // gems, money, balance}: the new items, what the expedition brought to its character (null when nobody led it), the
-// floors it finished, the gems and money of an event's chest and the user's balance afterwards; 404 once it is opened
+// floors it finished, the gems and money of an event's chest and the user's balance afterwards; 404 once it is opened,
+// 409 while the expedition is not back yet
 router.post('/user/:publicKey/items/', (req, res) => {
     logger.info("request post items")
     respond(res, itemService.addItems(req.params.publicKey, req.get('X-PRIVATE-KEY'), req.body?.expeditionId),
@@ -35,10 +36,16 @@ router.get('/forge/costs/', (req, res) => {
     respond(res, itemService.getForgeCosts(), (payload) => payload.costs)
 })
 
-// forges an ordinary item of the inventory (no stats): it becomes the equipment its icon shows (a ring, a helmet,
-// a sword, an axe...), with random stats of its rarity, and keeps its id and its icon. Answers {item, money, cost}:
+// what the forge asks and accepts: {costs, sprites}, the costs as above and the sprites (graphics) of items it can forge
+router.get('/forge/', (req, res) => {
+    logger.info("request get forge")
+    respond(res, itemService.getForgeCosts())
+})
+
+// forges an ordinary item of the inventory (no stats): it becomes the equipment its sprite shows (a ring, a helmet,
+// a sword, an axe...), with random stats of its rarity, and keeps its id and its sprite. Answers {item, money, cost}:
 // the forged item, the new balance and the price paid; 402 when the user has not enough gold, 404 when the item is
-// not his, 409 when it is already equipable, 422 "Item cannot be forged" when its icon shows no equipment (a potion,
+// not his, 409 when it is already equipable, 422 "Item cannot be forged" when its sprite shows no equipment (a potion,
 // a book, an herb...): the engine's status and message are relayed as they are
 router.post('/user/:publicKey/items/:itemId/forge/', (req, res) => {
     logger.info("request forge item")

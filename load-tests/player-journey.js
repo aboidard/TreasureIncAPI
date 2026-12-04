@@ -101,7 +101,8 @@ export default function (data) {
     // mordak is a level 1 location: expeditions there are free, a player never runs out of money
     const location = 'mordak';
     const caseId = Math.floor(Math.random() * 18);
-    post('dig', `${base}/expedition/dig/`, { location, caseId, cost: 0 });
+    // the engine decides what digging costs
+    post('dig', `${base}/expedition/dig/`, { location, caseId });
     think();
 
     const sent = post('expedition', `${base}/expedition/`, {
@@ -109,6 +110,9 @@ export default function (data) {
     });
     if (!sent) return;
     think();
+    // the chest cannot be opened before the fastest player could have finished the expedition
+    const fastestAt = Date.parse(sent.json('fastestAt'));
+    if (fastestAt > Date.now()) sleep((fastestAt - Date.now()) / 1000 + 0.5);
 
     post('openChest', `${base}/items/`, { expeditionId: sent.json('expeditionId') }, 201);
   });
