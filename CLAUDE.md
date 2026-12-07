@@ -23,4 +23,5 @@ npm run dev       # nodemon src/server.ts (Redis local requis)
 - Ne jamais écrire un message brut du moteur dans les journaux : il contient la clé privée du joueur
   (`private_key`, en-tête `X-PRIVATE-KEY`). Passer par `logRedaction.ts` ; ne journaliser que la clé publique.
 - Une nouvelle requête du jeu se code dans le moteur (handler) puis se relaie ici : l'API ne porte pas de logique métier.
-- Version : voir `AGENTS.md` à la racine (version commune avec le moteur).
+- Version : champ `version` de `package.json`, identique à celle du moteur. Liste des autres fichiers à mettre à jour :
+  `../AGENTS.md` (racine du multi-dépôt, hors de ce dépôt).
