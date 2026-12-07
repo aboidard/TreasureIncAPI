@@ -11,6 +11,7 @@ import characterRoute from './routes/V1/characterRoute';
 import questRoute from './routes/V1/questRoute';
 import giftRoute from './routes/V1/giftRoute';
 import eventRoute from './routes/V1/eventRoute';
+import tutorialRoute from './routes/V1/tutorialRoute';
 import { maintenanceGuard } from './services/settings';
 
 const cors = require('cors');
@@ -48,6 +49,7 @@ app.use('/V1/', characterRoute);
 app.use('/V1/', questRoute);
 app.use('/V1/', giftRoute);
 app.use('/V1/', eventRoute);
+app.use('/V1/', tutorialRoute);
 
 // start the consumer, and log any errors
 consume().catch((err) => {

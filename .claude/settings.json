@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./logs/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.ppk)",
+      "Read(**/*.pem)",
+      "Read(**/yarn.lock)"
+    ]
+  }
+}
