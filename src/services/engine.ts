@@ -25,7 +25,10 @@ export const respond = (res: Response, reply: Promise<EngineReply>,
         } else if (status === 503 && r.payload?.maintenance) {
             // the engine knew of the maintenance before the guard of the routes did
             const m = r.payload.maintenance
-            sendMaintenance(res, { enabled: true, reason: r.message ?? m.reason ?? null, start: m.start ?? null, end: m.end ?? null })
+            sendMaintenance(res, {
+                enabled: true, reason: r.message ?? m.reason ?? null, reasonEn: m.reasonEn ?? null, start: m.start ?? null,
+                end: m.end ?? null,
+            })
         } else {
             res.status(status).end(r.message ?? r.error ?? 'Engine error')
         }

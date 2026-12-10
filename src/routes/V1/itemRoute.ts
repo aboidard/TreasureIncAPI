@@ -6,7 +6,9 @@ import itemService from '../../services/itemService'
 const router = Router();
 
 // JSON array of the items of the inventory (those equipped on a character are left out); ?page (0-based) & ?limit
-// for one page, every item otherwise. An equipable item has its "stats": {slot, for, con, luk, spe1...}
+// for one page, every item otherwise. An equipable item has its "stats": {slot, for, con, luk, spe1...}. The texts of
+// an item are keys of the client's strings.csv: "name" ("noun.babiole"), "adjective" ("adj.terne" or null) and
+// "description" ("item.desc.common.3"); the client composes them in its language
 router.get('/user/:publicKey/items/', (req, res) => {
     logger.info("request get items")
     respond(res, itemService.getItems(req.params.publicKey, req.get('X-PRIVATE-KEY'),
