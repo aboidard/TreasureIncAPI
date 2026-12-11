@@ -15,6 +15,8 @@ const CACHE_MS = 2000
 export interface MaintenanceSettings {
     enabled: boolean
     reason: string | null
+    // the reason in English; null when none (the client then shows the French one)
+    reasonEn: string | null
     start: string | null
     end: string | null
 }
@@ -25,7 +27,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-    maintenance: { enabled: false, reason: null, start: null, end: null },
+    maintenance: { enabled: false, reason: null, reasonEn: null, start: null, end: null },
     minClientVersion: '0',
 }
 
@@ -38,7 +40,10 @@ const parse = (json: string | null): Settings => {
     const raw = JSON.parse(json)
     const m = raw?.maintenance ?? {}
     return {
-        maintenance: { enabled: m.enabled === true, reason: text(m.reason), start: text(m.start), end: text(m.end) },
+        maintenance: {
+            enabled: m.enabled === true, reason: text(m.reason), reasonEn: text(m.reasonEn), start: text(m.start),
+            end: text(m.end),
+        },
         minClientVersion: text(raw?.minClientVersion) ?? DEFAULT_SETTINGS.minClientVersion,
     }
 }
@@ -70,13 +75,14 @@ export const maintenanceInfo = (m: MaintenanceSettings, now = Date.now()) => ({
     status: maintenanceActive(m, now) ? 'on' : 'off',
     // a planned maintenance is told in advance
     reason: m.enabled ? m.reason : null,
+    reasonEn: m.enabled ? m.reasonEn : null,
     start: m.enabled ? m.start : null,
     end: m.enabled ? m.end : null,
 })
 
 /**
  * Answers 503 Service Unavailable for a maintenance: Retry-After (seconds until the planned end, when there is one)
- * and {error: "maintenance", message: reason, maintenance: {status, reason, start, end}}.
+ * and {error: "maintenance", message: reason, maintenance: {status, reason, reasonEn, start, end}}.
  */
 export const sendMaintenance = (res: Response, m: MaintenanceSettings) => {
     const end = time(m.end)

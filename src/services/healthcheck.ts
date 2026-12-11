@@ -19,7 +19,7 @@ const dbStatus = (checks: Check[] | undefined): string => {
 
 /**
  * Version, engine status and database status (as seen by the engine: the API has no database access), the
- * maintenance ({status: "on"|"off", reason, start, end}: reason, start and end are given as soon as one is planned)
+ * maintenance ({status: "on"|"off", reason, reasonEn, start, end}: reason, start and end are given as soon as one is planned)
  * and the oldest version of the Unity client that may log in (minClientVersion, "0" for any).
  * Always answers 200, the statuses telling what is down.
  */
