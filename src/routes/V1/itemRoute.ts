@@ -18,7 +18,8 @@ router.get('/user/:publicKey/items/', (req, res) => {
 // body {expeditionId}: opens the chest of the expedition, answers 201 with {items, xp, floors, floorsCompleted,
 // gems, money, balance}: the new items, what the expedition brought to its character (null when nobody led it), the
 // floors it finished, the gems and money of an event's chest and the user's balance afterwards; 404 once it is opened,
-// 409 while the expedition is not back yet
+// 409 while the expedition is not back yet. The story mode: an item a bonus brought has origin ("scout", "character"
+// or "treasure_map"), and map {region, case, completed, revealed, passes} tells what the expedition did to the map
 router.post('/user/:publicKey/items/', (req, res) => {
     logger.info("request post items")
     respond(res, itemService.addItems(req.params.publicKey, req.get('X-PRIVATE-KEY'), req.body?.expeditionId),
