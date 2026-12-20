@@ -46,6 +46,10 @@ const itemService = {
     forgeItem: async function (user: string, privateKey: string | undefined, itemId: number): Promise<EngineReply> {
         logger.info(`item | forge for ${user} : ${itemId}`)
         return request("forgeItem", { user: user, private_key: privateKey, item: itemId })
+    },
+    useItem: async function (user: string, privateKey: string | undefined, itemId: number): Promise<EngineReply> {
+        logger.info(`item | use for ${user} : ${itemId}`)
+        return request("useItem", { user: user, private_key: privateKey, item: itemId })
     }
 }
 

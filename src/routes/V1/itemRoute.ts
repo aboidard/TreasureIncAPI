@@ -55,4 +55,13 @@ router.post('/user/:publicKey/items/:itemId/forge/', (req, res) => {
     respond(res, itemService.forgeItem(req.params.publicKey, req.get('X-PRIVATE-KEY'), parseInt(req.params.itemId)))
 })
 
+// uses an item of the inventory: a potion of experience ("item.xp_potion.name") is used up and gives its experience
+// bonus. Answers {item, xpBoost}: the id of the item used up and the bonus afterwards, {factor, endsAt, remaining,
+// duration} (seconds left, and seconds from its last extension to its end); 404 when the inventory has no such item,
+// 422 "Item cannot be used" for any other item: the engine's status and message are relayed as they are
+router.post('/user/:publicKey/items/:itemId/use/', (req, res) => {
+    logger.info("request use item")
+    respond(res, itemService.useItem(req.params.publicKey, req.get('X-PRIVATE-KEY'), parseInt(req.params.itemId)))
+})
+
 export default router
