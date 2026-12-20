@@ -7,7 +7,9 @@ const router = Router();
 
 router.get('/login/:publicKey', (req, res) => {
     logger.info(`request login ${req.params.publicKey}`)
-    respond(res, userService.login(req.params.publicKey, req.get('X-PRIVATE-KEY')), (payload) => payload.user)
+    // the user, with the experience bonus under way (xpBoost: {factor, endsAt, remaining, duration}, null without one)
+    respond(res, userService.login(req.params.publicKey, req.get('X-PRIVATE-KEY')),
+        (payload) => ({ ...payload.user, xpBoost: payload.xpBoost ?? null }))
 })
 
 router.get('/user/create/', (req, res) => {
