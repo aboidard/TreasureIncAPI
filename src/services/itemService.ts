@@ -47,6 +47,10 @@ const itemService = {
         logger.info(`item | forge for ${user} : ${itemId}`)
         return request("forgeItem", { user: user, private_key: privateKey, item: itemId })
     },
+    refineMaterial: async function (user: string, privateKey: string | undefined, material: string | undefined, count: number | undefined): Promise<EngineReply> {
+        logger.info(`item | refine for ${user} : ${count} from ${material}`)
+        return request("refineMaterial", { user: user, private_key: privateKey, material, count })
+    },
     useItem: async function (user: string, privateKey: string | undefined, itemId: number): Promise<EngineReply> {
         logger.info(`item | use for ${user} : ${itemId}`)
         return request("useItem", { user: user, private_key: privateKey, item: itemId })

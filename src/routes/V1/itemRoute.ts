@@ -39,7 +39,9 @@ router.get('/forge/costs/', (req, res) => {
     respond(res, itemService.getForgeCosts(), (payload) => payload.costs)
 })
 
-// what the forge asks and accepts: {costs, sprites}, the costs as above and the sprites (graphics) of items it can forge
+// what the forge asks and accepts: {costs, sprites, kinds, recipes, refining}, the costs as above, the sprites (graphics)
+// of items it can forge, the kind of equipment each one shows ({"2": "ring"}), the ingots and cloth each kind asks for by
+// rarity ({ring: {common: {ingot_1: 1}}}) and how many ore or plants make one ingot or cloth
 router.get('/forge/', (req, res) => {
     logger.info("request get forge")
     respond(res, itemService.getForgeCosts())
@@ -48,11 +50,19 @@ router.get('/forge/', (req, res) => {
 // forges an ordinary item of the inventory (no stats): it becomes the equipment its sprite shows (a ring, a helmet,
 // a sword, an axe...), with random stats of its rarity, and keeps its id and its sprite. Answers {item, money, cost}:
 // the forged item, the new balance and the price paid; 402 when the user has not enough gold, 404 when the item is
-// not his, 409 when it is already equipable, 422 "Item cannot be forged" when its sprite shows no equipment (a potion,
+// not his, 412 {missing: {ingot_4: 1}} when he lacks ingots or cloth, 409 when it is already equipable, 422 "Item cannot be forged" when its sprite shows no equipment (a potion,
 // a book, an herb...): the engine's status and message are relayed as they are
 router.post('/user/:publicKey/items/:itemId/forge/', (req, res) => {
     logger.info("request forge item")
     respond(res, itemService.forgeItem(req.params.publicKey, req.get('X-PRIVATE-KEY'), parseInt(req.params.itemId)))
+})
+
+// body {material, count}: makes count ingots of an ore ("ore_3") or pieces of cloth of a plant ("plant_9"), ten units
+// each. Answers {made, count, materials}, materials being all those of the user afterwards; 402 {materials, needed} when
+// he has not enough of it, 422 when it is neither an ore nor a plant
+router.post('/user/:publicKey/materials/refine/', (req, res) => {
+    logger.info("request refine material")
+    respond(res, itemService.refineMaterial(req.params.publicKey, req.get('X-PRIVATE-KEY'), req.body?.material, req.body?.count))
 })
 
 // uses an item of the inventory: a potion of experience ("item.xp_potion.name") is used up and gives its experience
