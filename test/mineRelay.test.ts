@@ -25,10 +25,10 @@ test('start relays the character', async () => {
 
 test('finish relays the counts, and nothing else of the body', async () => {
     sent.length = 0
-    await mineService.finish('12345678900', 'secret', 'abc', { plants: 4, ore: 5, monsters: 2, chests: 1, items: [1], user: 'other' })
+    await mineService.finish('12345678900', 'secret', 'abc', { plants: 4, ore: 5, monsters: 2, chests: 3, chestDepths: [1, 0, 2], items: [1], user: 'other' })
     assert.deepEqual(sent, [{
         type: 'finishMine',
-        params: { user: '12345678900', private_key: 'secret', mine: 'abc', plants: 4, ore: 5, monsters: 2, chests: 1 }
+        params: { user: '12345678900', private_key: 'secret', mine: 'abc', plants: 4, ore: 5, monsters: 2, chests: 3, chestDepths: [1, 0, 2] }
     }])
 })
 

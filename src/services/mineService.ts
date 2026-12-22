@@ -8,6 +8,8 @@ export interface MineLoot {
     ore?: number
     monsters?: number
     chests?: number
+    /** how many of the chests were opened in each minute of the game, from the first one */
+    chestDepths?: number[]
 }
 
 const mineService = {
@@ -16,9 +18,9 @@ const mineService = {
         return request("startMine", { user: user, private_key: privateKey, character })
     },
     finish: async function (user: string, privateKey: string | undefined, mine: string, loot: MineLoot | undefined): Promise<EngineReply> {
-        const { plants, ore, monsters, chests } = loot ?? {}
-        logger.info(`mine | finish ${mine} for ${user} : ${JSON.stringify({ plants, ore, monsters, chests })}`)
-        return request("finishMine", { user: user, private_key: privateKey, mine, plants, ore, monsters, chests })
+        const { plants, ore, monsters, chests, chestDepths } = loot ?? {}
+        logger.info(`mine | finish ${mine} for ${user} : ${JSON.stringify({ plants, ore, monsters, chests, chestDepths })}`)
+        return request("finishMine", { user: user, private_key: privateKey, mine, plants, ore, monsters, chests, chestDepths })
     }
 }
 
