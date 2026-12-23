@@ -3,7 +3,7 @@ import logger from '../config/logger'
 import { getValue } from '../config/redis'
 
 /**
- * The settings of the game (maintenance, oldest Unity client version), changed from Maestro and written by the
+ * The settings of the game (maintenance, oldest Unity client version, client version under test), changed from Maestro and written by the
  * engine in this Redis key. They are read here straight from Redis, without the engine: during a maintenance the
  * engine may be stopped.
  */
@@ -24,11 +24,14 @@ export interface MaintenanceSettings {
 export interface Settings {
     maintenance: MaintenanceSettings
     minClientVersion: string
+    // the version of the Unity client under internal test, sent to the DEV server; null when none
+    testClientVersion: string | null
 }
 
 export const DEFAULT_SETTINGS: Settings = {
     maintenance: { enabled: false, reason: null, reasonEn: null, start: null, end: null },
     minClientVersion: '0',
+    testClientVersion: null,
 }
 
 let cache: { at: number, settings: Settings } | null = null
@@ -45,6 +48,7 @@ const parse = (json: string | null): Settings => {
             end: text(m.end),
         },
         minClientVersion: text(raw?.minClientVersion) ?? DEFAULT_SETTINGS.minClientVersion,
+        testClientVersion: text(raw?.testClientVersion),
     }
 }
 
