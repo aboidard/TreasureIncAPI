@@ -17,7 +17,9 @@ export const mask = (value: any): any => {
     if (value !== null && typeof value === 'object') {
         const copy: Record<string, any> = {}
         for (const [key, v] of Object.entries(value)) {
-            copy[key] = SENSITIVE_KEY.test(key) ? MASK : mask(v)
+            copy[key] = SENSITIVE_KEY.test(key) ? MASK
+                // the bytes of a picture of the news, in base64
+                : key === 'data' && typeof v === 'string' ? `(${v.length} characters)` : mask(v)
         }
         return copy
     }
