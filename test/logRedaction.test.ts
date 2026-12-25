@@ -49,6 +49,12 @@ test('mask hides the sensitive fields at any depth and in arrays', () => {
     })
 })
 
+test('the bytes of a picture are not logged', () => {
+    const line = maskedContent(JSON.stringify({ replyId: 'abc', payload: { status: 200, payload: { mime: 'image/png', data: 'iVBORw0KGgo=' } } }))
+    assert.ok(!line.includes('iVBOR'))
+    assert.equal(JSON.parse(line).payload.payload.data, '(12 characters)')
+})
+
 test('maskedContent keeps the reply readable without the private key', () => {
     const content = maskedContent(createUserReply)
     assert.ok(!content.includes(PRIVATE_KEY))
