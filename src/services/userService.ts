@@ -11,6 +11,15 @@ const userService = {
         logger.info(`createUser`)
         return request("createUser")
     },
+    drawNickname: async function (user: string, privateKey: string | undefined): Promise<EngineReply> {
+        logger.info(`user | draw a nickname for ${user}`)
+        return request("drawNickname", { user: user, private_key: privateKey })
+    },
+    chooseNickname: async function (user: string, privateKey: string | undefined, choice: { take?: boolean } | undefined): Promise<EngineReply> {
+        const take = choice?.take
+        logger.info(`user | choose a nickname for ${user}, take : ${take}`)
+        return request("chooseNickname", { user: user, private_key: privateKey, take })
+    },
     digCase: async function (user: string, privateKey: string | undefined, location, caseId, cost): Promise<EngineReply> {
         logger.info(`user | dig for ${user}, location : ${location}, case : ${caseId}, cost : ${cost}`)
         return request("digCase", { user: user, private_key: privateKey, location: location, case_id: caseId, cost: cost })
