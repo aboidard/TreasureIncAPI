@@ -14,6 +14,7 @@ import eventRoute from './routes/V1/eventRoute';
 import tutorialRoute from './routes/V1/tutorialRoute';
 import shopRoute from './routes/V1/shopRoute';
 import arenaRoute from './routes/V1/arenaRoute';
+import journalRoute from './routes/V1/journalRoute';
 import mineRoute from './routes/V1/mineRoute';
 import newsRoute from './routes/V1/newsRoute';
 import { maintenanceGuard } from './services/settings';
@@ -56,6 +57,7 @@ app.use('/V1/', eventRoute);
 app.use('/V1/', tutorialRoute);
 app.use('/V1/', shopRoute);
 app.use('/V1/', arenaRoute);
+app.use('/V1/', journalRoute);
 app.use('/V1/', mineRoute);
 app.use('/V1/', newsRoute);
 
