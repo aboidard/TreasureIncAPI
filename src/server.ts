@@ -16,6 +16,7 @@ import shopRoute from './routes/V1/shopRoute';
 import arenaRoute from './routes/V1/arenaRoute';
 import journalRoute from './routes/V1/journalRoute';
 import showcaseRoute from './routes/V1/showcaseRoute';
+import stampRoute from './routes/V1/stampRoute';
 import mineRoute from './routes/V1/mineRoute';
 import newsRoute from './routes/V1/newsRoute';
 import { maintenanceGuard } from './services/settings';
@@ -60,6 +61,7 @@ app.use('/V1/', shopRoute);
 app.use('/V1/', arenaRoute);
 app.use('/V1/', journalRoute);
 app.use('/V1/', showcaseRoute);
+app.use('/V1/', stampRoute);
 app.use('/V1/', mineRoute);
 app.use('/V1/', newsRoute);
 
