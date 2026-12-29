@@ -7,9 +7,9 @@ import newsService from '../../services/newsService'
 const router = Router();
 
 // the published articles, in their order, written from Maestro: {news: [{code, category ("update", "event" or "tip"),
-// title, titleEn, summary, summaryEn, image, body, bodyEn, publishedAt}]}; the same for every player. A picture (image,
-// or in a body) is "upload:<id>" (see below), an https address or the name of a sprite of the client; the English texts
-// are null when there is none
+// title, titleEn, titlePt, summary, summaryEn, summaryPt, image, body, bodyEn, bodyPt, publishedAt}]}; the same for
+// every player. A picture (image, or in a body) is "upload:<id>" (see below), an https address or the name of a
+// sprite of the client; the English and Portuguese texts are null when there is none
 router.get('/news/', (req, res) => {
     logger.info("request get news")
     respond(res, newsService.getNews())

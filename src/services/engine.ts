@@ -28,8 +28,8 @@ export const respond = (res: Response, reply: Promise<EngineReply>,
             // the engine knew of the maintenance before the guard of the routes did
             const m = r.payload.maintenance
             sendMaintenance(res, {
-                enabled: true, reason: r.message ?? m.reason ?? null, reasonEn: m.reasonEn ?? null, start: m.start ?? null,
-                end: m.end ?? null,
+                enabled: true, reason: r.message ?? m.reason ?? null, reasonEn: m.reasonEn ?? null,
+                reasonPt: m.reasonPt ?? null, start: m.start ?? null, end: m.end ?? null,
             })
         } else if (r.payload && statesOnError.includes(status)) {
             res.status(status).json(r.payload)

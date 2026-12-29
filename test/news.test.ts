@@ -14,7 +14,7 @@ require.cache[redisModule] = {
         EngineTimeoutError: class extends Error { },
         request: async (type: string, params: any) => {
             sent.push({ type, params })
-            if (type === 'getNews') return { status: 200, message: 'OK', payload: { news: [{ code: 'a', title: 'Titre', titleEn: null }] } }
+            if (type === 'getNews') return { status: 200, message: 'OK', payload: { news: [{ code: 'a', title: 'Titre', titleEn: null, titlePt: 'Título' }] } }
             await new Promise((r) => setTimeout(r, 5))
             const image = images[params.id]
             if (image === 'error') return { error: 'secret detail' }
@@ -42,7 +42,7 @@ after(() => server.close())
 test('the articles are relayed as the engine gives them', async () => {
     const res = await fetch(`${base}/news`)
     assert.equal(res.status, 200)
-    assert.deepEqual(await res.json(), { news: [{ code: 'a', title: 'Titre', titleEn: null }] })
+    assert.deepEqual(await res.json(), { news: [{ code: 'a', title: 'Titre', titleEn: null, titlePt: 'Título' }] })
 })
 
 test('a picture is served as bytes, once read from the engine', async () => {
