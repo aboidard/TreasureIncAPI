@@ -17,6 +17,8 @@ export interface MaintenanceSettings {
     reason: string | null
     // the reason in English; null when none (the client then shows the French one)
     reasonEn: string | null
+    // the reason in Portuguese (Brazil); null when none (the client then shows the English one, or else the French one)
+    reasonPt: string | null
     start: string | null
     end: string | null
 }
@@ -29,7 +31,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-    maintenance: { enabled: false, reason: null, reasonEn: null, start: null, end: null },
+    maintenance: { enabled: false, reason: null, reasonEn: null, reasonPt: null, start: null, end: null },
     minClientVersion: '0',
     testClientVersion: null,
 }
@@ -44,8 +46,8 @@ const parse = (json: string | null): Settings => {
     const m = raw?.maintenance ?? {}
     return {
         maintenance: {
-            enabled: m.enabled === true, reason: text(m.reason), reasonEn: text(m.reasonEn), start: text(m.start),
-            end: text(m.end),
+            enabled: m.enabled === true, reason: text(m.reason), reasonEn: text(m.reasonEn),
+            reasonPt: text(m.reasonPt), start: text(m.start), end: text(m.end),
         },
         minClientVersion: text(raw?.minClientVersion) ?? DEFAULT_SETTINGS.minClientVersion,
         testClientVersion: text(raw?.testClientVersion),
@@ -80,13 +82,14 @@ export const maintenanceInfo = (m: MaintenanceSettings, now = Date.now()) => ({
     // a planned maintenance is told in advance
     reason: m.enabled ? m.reason : null,
     reasonEn: m.enabled ? m.reasonEn : null,
+    reasonPt: m.enabled ? m.reasonPt : null,
     start: m.enabled ? m.start : null,
     end: m.enabled ? m.end : null,
 })
 
 /**
  * Answers 503 Service Unavailable for a maintenance: Retry-After (seconds until the planned end, when there is one)
- * and {error: "maintenance", message: reason, maintenance: {status, reason, reasonEn, start, end}}.
+ * and {error: "maintenance", message: reason, maintenance: {status, reason, reasonEn, reasonPt, start, end}}.
  */
 export const sendMaintenance = (res: Response, m: MaintenanceSettings) => {
     const end = time(m.end)
