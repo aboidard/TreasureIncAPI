@@ -15,10 +15,12 @@ router.get('/user/:publicKey/summons/', (req, res) => {
 
 // body {num, copies: how many the player sees it has}: exchanges tokens for this character, answers {draw, price, tokens,
 // summons, characters}; 402 when there are not enough tokens, 404 when the character is not exchanged, 409 when the copies
-// are not those any more (an order sent twice is paid once), 410 when every tier of its duplicates is reached
+// are not those any more (an order sent twice is paid once), 410 when every tier of its duplicates is reached:
+// these four with {price, tokens, summons} up to date, in JSON
 router.post('/user/:publicKey/summons/exchange/', (req, res) => {
     logger.info("request exchange character")
-    respond(res, summonService.exchange(req.params.publicKey, req.get('X-PRIVATE-KEY'), req.body))
+    respond(res, summonService.exchange(req.params.publicKey, req.get('X-PRIVATE-KEY'), req.body),
+        undefined, undefined, [402, 404, 409, 410])
 })
 
 export default router
