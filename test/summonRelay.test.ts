@@ -27,6 +27,12 @@ test('getSummons relays the user to the engine', async () => {
     assert.deepEqual(sent, [{ type: 'getSummons', params: { user: '12345678900', private_key: 'secret' } }])
 })
 
+test('conversionSeen relays the user to the engine', async () => {
+    sent.length = 0
+    await summonService.conversionSeen('12345678900', 'secret')
+    assert.deepEqual(sent, [{ type: 'conversionSeen', params: { user: '12345678900', private_key: 'secret' } }])
+})
+
 test('exchange relays the character and the copies, and nothing else of the body', async () => {
     sent.length = 0
     await summonService.exchange('12345678900', 'secret', { num: 20, copies: 0, user: 'other', price: 1 })
