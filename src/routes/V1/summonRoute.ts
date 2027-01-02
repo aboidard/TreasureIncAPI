@@ -6,7 +6,7 @@ import summonService from '../../services/summonService'
 const router = Router();
 
 // what the summons of the user brought: {tokens, pity: {code of a portal: the draws made there since the last character of
-// the guaranteed rank or better}, characters: [{num, name, nameEn, namePt, rank, price, copies, maxCopies}]}, the
+// the guaranteed rank or better}, discounts: [the portals whose daily discount is still to use today], characters: [{num, name, nameEn, namePt, rank, price, copies, maxCopies}]}, the
 // characters that can be exchanged for tokens
 router.get('/user/:publicKey/summons/', (req, res) => {
     logger.info("request get summons")

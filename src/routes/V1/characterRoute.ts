@@ -33,20 +33,22 @@ router.post('/user/:publicKey/characters/:num/unequip/', (req, res) => {
 })
 
 // the portals the characters are summoned from: [{id, name, cost, currency, multi, rates: [{rank, percent}],
-// characters}]; cost is the price of one draw in gems (currency "gems")
+// characters, discountCost}]; cost is the price of one draw in gems (currency "gems"), discountCost the price of the one
+// draw a day at the daily discount, null when the portal has none
 router.get('/portals/', (req, res) => {
     logger.info("request get portals")
     respond(res, characterService.getPortals(), (payload) => payload.portals)
 })
 
-// body {portal, count}: draws 1 or "multi" characters in the portal, paid in gems, answers {draws, gems, characters}
+// body {portal, count, discount}: draws 1 or "multi" characters in the portal, paid in gems, answers {draws, gems, characters}
 // where draws is [{num, name, rank, stats, isNew, copies}] in the order they were made and gems the new balance of
 // gems; 402 {gems} when the user has not enough gems,
-// 404 when the portal does not exist
+// 404 when the portal does not exist. discount (true, with count 1): the draw of the daily discount, paid discountCost;
+// 409 when the portal has none or the user already had it today (GET /user/:publicKey/summons/ tells those left)
 router.post('/user/:publicKey/recruit/', (req, res) => {
     logger.info("request recruit")
     respond(res, characterService.recruit(req.params.publicKey, req.get('X-PRIVATE-KEY'),
-        req.body?.portal, req.body?.count))
+        req.body?.portal, req.body?.count, req.body?.discount))
 })
 
 export default router
