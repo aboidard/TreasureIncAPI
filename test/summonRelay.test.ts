@@ -36,6 +36,18 @@ test('exchange relays the character and the copies, and nothing else of the body
     }])
 })
 
+test('recruit relays the daily discount only when it is asked for', async () => {
+    const characterService = require('../src/services/characterService').default
+    sent.length = 0
+    await characterService.recruit('12345678900', 'secret', 'pacte', 1, true)
+    await characterService.recruit('12345678900', 'secret', 'pacte', 10, undefined)
+    const params = { user: '12345678900', private_key: 'secret', portal: 'pacte' }
+    assert.deepEqual(sent, [
+        { type: 'recruit', params: { ...params, count: 1, discount: true } },
+        { type: 'recruit', params: { ...params, count: 10 } },
+    ])
+})
+
 test('exchange without a body is left to the engine to refuse', async () => {
     sent.length = 0
     await summonService.exchange('12345678900', 'secret', undefined)
