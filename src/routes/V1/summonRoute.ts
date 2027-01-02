@@ -6,11 +6,18 @@ import summonService from '../../services/summonService'
 const router = Router();
 
 // what the summons of the user brought: {tokens, pity: {code of a portal: the draws made there since the last character of
-// the guaranteed rank or better}, discounts: [the portals whose daily discount is still to use today], characters: [{num, name, nameEn, namePt, rank, price, copies, maxCopies}]}, the
-// characters that can be exchanged for tokens
+// the guaranteed rank or better}, discounts: [the portals whose daily discount is still to use today], characters: [{num, name, nameEn, namePt, rank, price, copies, maxCopies,
+// stars, starsAt, nextStarIn}]: the characters that can be exchanged for tokens, convertedTokens: what the duplicates the
+// player had in excess brought, until it says it read it (see below); 0 when there is nothing to tell}
 router.get('/user/:publicKey/summons/', (req, res) => {
     logger.info("request get summons")
     respond(res, summonService.getSummons(req.params.publicKey, req.get('X-PRIVATE-KEY')))
+})
+
+// the player read what its old duplicates brought: convertedTokens is 0 from now on
+router.post('/user/:publicKey/summons/conversion-seen/', (req, res) => {
+    logger.info("request conversion seen")
+    respond(res, summonService.conversionSeen(req.params.publicKey, req.get('X-PRIVATE-KEY')))
 })
 
 // body {num, copies: how many the player sees it has}: exchanges tokens for this character, answers {draw, price, tokens,
